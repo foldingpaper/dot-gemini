@@ -1,0 +1,168 @@
+#!/usr/bin/env zsh
+set -euo pipefail
+
+DOT_DIR="${0:A:h:h}"
+TEMPLATES_DIR="$DOT_DIR/templates"
+
+check_global_install() {
+  local expected_agents="$DOT_DIR/AGENTS.md"
+  local actual_agents="$HOME/.gemini/AGENTS.md"
+  local missing=false
+
+  if [[ ! -L "$actual_agents" || "${actual_agents:A}" != "${expected_agents:A}" ]]; then
+    missing=true
+  else
+    for skill in "$DOT_DIR"/skills/*(N/); do
+      local dest="$HOME/.gemini/config/skills/${skill:t}"
+      if [[ ! -L "$dest" || "${dest:A}" != "${skill:A}" ]]; then
+        missing=true
+        break
+      fi
+    done
+  fi
+
+  if [[ "$missing" == true ]]; then
+    echo "Warning: global dot-gemini links are missing or stale. Run: $DOT_DIR/install.sh" >&2
+  fi
+}
+
+stack=""
+with_docs=false
+force=false
+
+# Support gp-init-<stack> invocation (e.g., gp-init-python)
+invoked_name="${0:t}"
+if [[ "$invoked_name" == gp-init-* ]]; then
+  stack="${invoked_name#gp-init-}"
+fi
+
+usage() {
+  cat <<'EOF'
+Usage: gp-init [minimal|ios|python|rust|web] [--with-docs] [--force]
+
+Initializes a project for the dot-gemini Layer 1 workflow:
+  - AGENTS.md (from stack template, auto-detected if omitted)
+  - .gemini/WORKBENCH.md and .gemini/TODO.md (if missing)
+  - .gitignore entries for ephemeral .gemini/HANDOFF*.md files
+  - --with-docs: starter docs/INDEX.md and docs/AGENTS.md
+  - --force: overwrite existing AGENTS.md
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --with-docs)
+      with_docs=true
+      ;;
+    --force)
+      force=true
+      ;;
+    minimal|ios|python|rust|web)
+      stack="$arg"
+      ;;
+    *)
+      echo "Unknown argument: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+# Auto-detect stack when not explicitly provided
+check_global_install
+
+if [[ -z "$stack" ]]; then
+  if [[ -f "Package.swift" ]] || ls *.xcodeproj >/dev/null 2>&1; then
+    stack="ios"
+  elif [[ -f "pyproject.toml" || -f "requirements.txt" || -f "setup.py" ]]; then
+    stack="python"
+  elif [[ -f "Cargo.toml" ]]; then
+    stack="rust"
+  elif [[ -f "package.json" ]]; then
+    stack="web"
+  else
+    stack="minimal"
+  fi
+fi
+
+template_file="$TEMPLATES_DIR/$stack/AGENTS.md"
+if [[ ! -f "$template_file" ]]; then
+  echo "Template not found: $template_file" >&2
+  exit 1
+fi
+
+# 1. AGENTS.md
+if [[ ! -f "AGENTS.md" || "$force" == true ]]; then
+  cp "$template_file" "AGENTS.md"
+  echo "Created AGENTS.md ($stack)"
+else
+  echo "Kept existing AGENTS.md (use --force to overwrite)"
+fi
+
+# 2. .gemini/WORKBENCH.md & .gemini/TODO.md
+mkdir -p ".gemini"
+if [[ ! -f ".gemini/WORKBENCH.md" ]]; then
+  cat > ".gemini/WORKBENCH.md" <<'EOF'
+# Workbench (Current Task)
+- **Feature:** *(none yet)*
+- **Status:** Done   <!-- Not Started | In Progress | Blocked | Done -->
+- **Relevant Docs:** `AGENTS.md`
+- **Key Files:** *(none yet)*
+- **Assumptions & Decisions:**
+  - *(none yet)*
+- **Blockers:** None
+EOF
+  echo "Created .gemini/WORKBENCH.md"
+fi
+
+if [[ ! -f ".gemini/TODO.md" ]]; then
+  cat > ".gemini/TODO.md" <<'EOF'
+# Tactical Queue (`TODO.md`)
+
+## Up Next
+1. [ ] **Initial setup:** Review `AGENTS.md` (`## Layout`, `## Build`, `## Invariants`) for this repo.
+
+## Parking Lot
+- [ ] *(Park out-of-scope ideas here using `park`)*
+EOF
+  echo "Created .gemini/TODO.md"
+fi
+
+# 3. .gitignore for ephemeral handoff files
+touch ".gitignore"
+for entry in ".gemini/HANDOFF.md" ".gemini/HANDOFF_PIGGYBACK.md"; do
+  if ! grep -qxF "$entry" ".gitignore"; then
+    echo "$entry" >> ".gitignore"
+    echo "Added $entry to .gitignore"
+  fi
+done
+
+# 4. Optional --with-docs
+if [[ "$with_docs" == true ]]; then
+  mkdir -p "docs"
+  if [[ ! -f "docs/INDEX.md" ]]; then
+    cat > "docs/INDEX.md" <<'EOF'
+# Documentation Index
+
+- `docs/AGENTS.md` — Folder taxonomy and naming rules.
+EOF
+    echo "Created docs/INDEX.md"
+  fi
+  if [[ ! -f "docs/AGENTS.md" ]]; then
+    cat > "docs/AGENTS.md" <<'EOF'
+# Documentation Rules (`docs/`)
+
+## Naming & Hygiene
+- Use `UPPER_SNAKE_CASE.md` for new permanent docs.
+- Merge decisions into existing topic files rather than appending raw notes.
+- Sync `docs/INDEX.md` (or root `AGENTS.md` `## Docs`) when adding a new doc.
+EOF
+    echo "Created docs/AGENTS.md"
+  fi
+fi
+
+echo "Done ($stack)."
