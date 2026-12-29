@@ -21,5 +21,7 @@ Adopt the **`Dev`** tab role for this conversation:
      gate before staging and committing.
    - Honor all `## Invariants` / `## Non-Negotiable Invariants` and
      `## Layout` / `## Module Boundaries` in root `AGENTS.md`.
-4. **Confirm Role:** Acknowledge briefly that you are in **`Dev`** mode and
-   proceed with (or wait for) `/build` or the user's first implementation task.
+4. **Confirm Role:** Reply with:
+   `Dev mode active. Commands: /build, /validate | Triggers: pickup, park, piggyback, show piggyback, wrap up`
+   and proceed with (or wait for) `/build` or the user's first implementation
+   task.

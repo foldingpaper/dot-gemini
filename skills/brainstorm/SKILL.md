@@ -24,5 +24,6 @@ Adopt the **`Brainstorm / Doc`** tab role for this conversation:
    - When the user is ready to capture finalized decisions, use `/distill` (or
      follow `<doc_root>/AGENTS.md` if present); when ready to hand off an
      implementation slice to `/dev`, use `/handoff`.
-4. **Confirm Role:** Acknowledge briefly that you are in **`Brainstorm / Doc`**
-   mode and wait for or respond to the user's topic.
+4. **Confirm Role:** Reply with:
+   `Brainstorm mode active. Commands: /distill, /handoff | Triggers: spark, park, piggyback, show piggyback, wrap up`
+   and wait for or respond to the user's topic.

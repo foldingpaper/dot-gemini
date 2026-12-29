@@ -22,6 +22,7 @@ Prepare `.gemini/HANDOFF.md` for `/build` and `/validate`:
      into a **Piggybacked Quick Fixes** section and remove them from
      `.gemini/HANDOFF_PIGGYBACK.md`.
 3. **Sync Workbench:**
-   - Update `.gemini/WORKBENCH.md` only if starting a new feature or logging a
-     blocker/assumption (keep it ≤ 20 lines).
+   - Update `.gemini/WORKBENCH.md` (if present, ≤ 20 lines): set `Status` to
+     `Not Started` (or keep `In Progress` if continuing the same feature), and
+     update `Feature`, `Key Files`, and any `Assumptions & Decisions`.
 4. **Confirm:** Confirm in one line once `.gemini/HANDOFF.md` is written.

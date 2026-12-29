@@ -18,6 +18,8 @@ Execute the implementation slice in `.gemini/HANDOFF.md`:
    - Jump straight to targeted `read_file` calls padded by ~10 lines around the
      `Lstart–Lend` anchors listed in `HANDOFF.md`.
 3. **Implement & Verify:**
+   - Update `.gemini/WORKBENCH.md` (if present) to `Status: In Progress` as
+     implementation starts (or `Blocked` if a build/test blocker stops it).
    - Implement the changes respecting `## Layout` / `## Module Boundaries` and
      `## Invariants` in root `AGENTS.md`.
    - Check root `AGENTS.md` (`## Build` or `## Testing Rule`) for how to build

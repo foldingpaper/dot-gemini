@@ -36,7 +36,8 @@ Run an independent validation gate before shipping:
    - **If `FAIL`:** Report the `file:line` blockers and wait for fixes in `/dev`
      before re-running `/validate`.
    - **If `PASS`:**
-     - Erase `.gemini/HANDOFF.md` (if present).
+     - Erase `.gemini/HANDOFF.md` (if present) and mark `Status: Done` in
+       `.gemini/WORKBENCH.md` (if present).
      - If `AGENTS.md` declares `## Audits` relevant to the changed files,
        suggest running the matching domain audit (e.g., `pedagogy-reviewer`).
      - Stage modified and new files (`git add <files>`) and output a concise

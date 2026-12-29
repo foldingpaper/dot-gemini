@@ -32,7 +32,9 @@
   read-only on code directories declared in the project's `AGENTS.md`
   (`## Layout` or `## Module Boundaries`; by default, source files are
   read-only and docs/markdown are writable). Execute code edits only during
-  `/dev`, `/build`, or explicit implementation requests.
+  `/dev`, `/build`, or explicit implementation requests. If `/distill` or
+  `/handoff` is invoked in `/dev` mode—or `/build` or `/validate` in
+  `/brainstorm` mode—warn in one line and confirm before proceeding.
 - **Queue (`piggyback`):** Whenever the user starts a message with `piggyback`,
   append a crisp 1–2 line bullet tagged by area (using `## Tags` from the
   project's `AGENTS.md` if present, otherwise `[Code]`, `[UI]`, `[Docs]`,
