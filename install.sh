@@ -22,6 +22,13 @@ link_item() {
 link_item "$DOT_DIR/AGENTS.md" "$GEMINI_DIR/AGENTS.md"
 
 # 2. Global Layer 1 skills (individual symlinks preserve machine-local skills)
+for existing in "$SKILLS_DIR"/*(N@); do
+  target="${existing:A}"
+  if [[ "$target" == "$DOT_DIR"/skills/* && ! -d "$target" ]]; then
+    rm "$existing"
+    echo "Removed stale symlink $existing"
+  fi
+done
 for skill in "$DOT_DIR"/skills/*(N/); do
   link_item "$skill" "$SKILLS_DIR/${skill:t}"
 done

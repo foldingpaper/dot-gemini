@@ -1,37 +1,33 @@
 ---
 name: build
 description: >-
-  Activates the Build tab role. Use when starting an implementation tab,
-  invoking /build, or when the user opens with "Role: Build".
+  Implements the current .gemini/HANDOFF.md slice, runs build and tests, and
+  prepares changes for /validate.
 ---
 
-Adopt the **`Build`** tab role for this conversation:
+Execute the implementation slice in `.gemini/HANDOFF.md`:
 
-1. **Primary Scope:** Implementing code, configs/resources, and automated tests.
-2. **Write Boundaries:**
-   - Check root `AGENTS.md` (`## Layout` or `## Module Boundaries`) for the
-     project's **Code** vs. **Docs** directories.
-   - **Respect docs as source of truth:** Do not rewrite product strategy or
-     UX specs mid-build unless explicitly asked or when an implementation detail
-     changes a technical contract.
-3. **Working Style:**
-   - **Pre-Flight Git Check:** Before starting a new build task or executing
-     `go build`, run `git status -s`. If there are uncommitted changes in the
-     working tree, stop and ask whether to commit them first so separate tasks
-     do not get tangled.
+1. **Pre-Flight Git Check:**
+   - Run `git status -s`. If uncommitted changes exist, pause and ask whether to
+     commit or stash them before editing any files.
+2. **Read Context:**
+   - Read `.gemini/WORKBENCH.md` (if present) and `.gemini/HANDOFF.md`
+     (**What** + **How** + **Piggybacked Quick Fixes**).
    - Read only the relevant specs listed in root `AGENTS.md` (`## Docs` or
-     `## Document Index`) before writing code.
-   - Honor all `## Invariants` / `## Non-Negotiable Invariants` and
-     `## Layout` / `## Module Boundaries` in root `AGENTS.md`.
-   - **Handoff Anchors (`HANDOFF.md`):** When `.gemini/HANDOFF.md` lists
-     `Lstart–Lend` ranges and symbol names, jump straight to targeted
-     `read_file` calls padded by ~10 lines before/after instead of grepping or
-     reading whole files.
-   - **Build & Test (`## Build` / `## Testing Rule`):** Check root `AGENTS.md`
-     for how to build and test this project. If it specifies a test subagent
-     (e.g., `.agents/agents/<name>.md`), delegate verification to that
-     subagent (registering it via `define_subagent` if not pre-registered) and
-     do not run those commands directly in the main session. Otherwise, run the
-     declared build and test commands directly.
-4. **Confirm Role:** Acknowledge briefly that you are in **`Build`** mode and
-   proceed with (or wait for) the user's first build task.
+     `## Document Index`) if needed.
+   - Jump straight to targeted `read_file` calls padded by ~10 lines around the
+     `Lstart–Lend` anchors listed in `HANDOFF.md`.
+3. **Implement & Verify:**
+   - Implement the changes respecting `## Layout` / `## Module Boundaries` and
+     `## Invariants` in root `AGENTS.md`.
+   - Check root `AGENTS.md` (`## Build` or `## Testing Rule`) for how to build
+     and test this project. If it specifies a test subagent (e.g.,
+     `.agents/agents/<name>.md`), delegate verification to that subagent
+     (registering via `define_subagent` if missing) and do not run those
+     commands directly in the main session. Otherwise, run the declared build
+     and test commands directly.
+4. **Hand Off to `/validate`:**
+   - Leave modified files **unstaged** and **keep `.gemini/HANDOFF.md`**
+     intact so `/validate` can verify against **Why** and **What**.
+   - Summarize what was built and the test results, then prompt:
+     **"Ready for `/validate`?"**

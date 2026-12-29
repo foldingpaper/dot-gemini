@@ -28,11 +28,11 @@
   and confirm in one line.
 
 ## Tab-to-Tab Handoff & Piggyback Queue
-- **Tab Scope Discipline:** Keep brainstorming/docs (`/brainstorm`, `/distill`,
-  `handoff`) read-only on code directories declared in the project's `AGENTS.md`
+- **Tab Scope Discipline:** Keep `/brainstorm`, `/distill`, and `/handoff`
+  read-only on code directories declared in the project's `AGENTS.md`
   (`## Layout` or `## Module Boundaries`; by default, source files are
   read-only and docs/markdown are writable). Execute code edits only during
-  `go build`, `/build`, or explicit build requests.
+  `/dev`, `/build`, or explicit implementation requests.
 - **Queue (`piggyback`):** Whenever the user starts a message with `piggyback`,
   append a crisp 1–2 line bullet tagged by area (using `## Tags` from the
   project's `AGENTS.md` if present, otherwise `[Code]`, `[UI]`, `[Docs]`,
@@ -40,27 +40,8 @@
   Confirm in one line.
 - **Inspect (`show piggyback`):** Display the currently queued bullets in
   `.gemini/HANDOFF_PIGGYBACK.md`.
-- **Sending (`handoff`):** If `.gemini/HANDOFF.md` already exists and is
-  non-empty, pause and ask whether to overwrite it or wait for Build to finish
-  first. Whenever the user starts a message with `handoff` (with or without
-  extra notes), overwrite `.gemini/HANDOFF.md` with a crisp, self-contained
-  implementation prompt using three sections: **Goal**, **Files & Ranges**
-  (exact `path`, `Lstart–Lend` ranges, and key symbols from inspected files so
-  Build skips discovery), and **Acceptance Criteria**. Fold 1–3 matching items
-  from `.gemini/HANDOFF_PIGGYBACK.md` into a **Piggybacked Quick Fixes** section
-  and remove them from `HANDOFF_PIGGYBACK.md`. Update `.gemini/WORKBENCH.md`
-  only if starting a new feature or logging a blocker/assumption. Confirm in
-  one line once written.
-- **Receiving (`go build`):** Whenever the user types `go build`, first run
-  `git status -s`; if uncommitted changes exist, pause and ask whether to commit
-  them before editing any files. Once clean (or confirmed), read
-  `.gemini/WORKBENCH.md` (if present) and `.gemini/HANDOFF.md`, execute the
-  slice using targeted `read_file` calls padded by ~10 lines around listed
-  `Lstart–Lend` anchors, verify per `## Build` (or `## Testing Rule`) in the
-  project's `AGENTS.md`, and **erase `.gemini/HANDOFF.md`**. Do NOT
-  auto-commit—stage modified files (`git add <files>`) and end with a concise
-  summary plus a ready-to-run `git commit` command (conventional subject + 2–3
-  bullets explaining **why**).
+- **Workflow Skills:** Use `/handoff` (Spec), `/build` (Build), and `/validate`
+  (Validate) for the 4-step `Spec → Build → Validate → Ship` cycle.
 
 ## Token & Tool Efficiency
 - **Targeted Reads:** Search for symbols first (`rg -n` or `grep -rn`), then
