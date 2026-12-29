@@ -9,8 +9,12 @@ description: >-
 Run an independent validation gate before shipping:
 
 1. **Gather Diff & Spec Context:**
-   - Run `git status -s` and `git diff` (or `git diff --cached` if already
+   - Run `git status -s` and `git diff --stat` (or `--cached` if already
      staged) in this session.
+   - Pull the full diff only for relevant source/doc files (`git diff --
+     <files>`); skip large data/JSON/lockfiles and `.xcodeproj/project.pbxproj`
+     unless directly relevant, so `validator` can read targeted ranges if
+     needed.
    - Read root `AGENTS.md` (`## Invariants`, `## Verify`, `## Audits`, and
      `## Layout` / `## Module Boundaries`) if present.
    - Read `.gemini/HANDOFF.md` if present (extract **Why** and **What**).
@@ -29,9 +33,9 @@ Run an independent validation gate before shipping:
         validation rules from `AGENTS.md`.
      5. Return **`PASS`** or **`FAIL`** with `file:line` blockers and 1-line
         fixes.
-   - Invoke `validator` via `invoke_subagent`, passing the `git diff`,
-     untracked file paths, `HANDOFF.md` (**Why** + **What**), and `AGENTS.md`
-     (`## Invariants` + `## Verify`).
+   - Invoke `validator` via `invoke_subagent`, passing `git diff --stat`, the
+     scoped `git diff`, untracked file paths, `HANDOFF.md` (**Why** +
+     **What**), and `AGENTS.md` (`## Invariants` + `## Verify`).
 3. **Handle Result:**
    - **If `FAIL`:** Report the `file:line` blockers and wait for fixes in `/dev`
      before re-running `/validate`.

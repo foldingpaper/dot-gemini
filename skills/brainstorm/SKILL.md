@@ -21,6 +21,8 @@ Adopt the **`Brainstorm / Doc`** tab role for this conversation:
    - Discuss trade-offs candidly before editing files.
    - Check root `AGENTS.md` (`## Docs` or `## Document Index`) and read only
      the relevant docs for the current topic (progressive disclosure).
+   - For broad multi-file repo surveys, delegate exploration to the `research`
+     subagent (`Model: "flash"`) to keep the main tab's context clean.
    - When the user is ready to capture finalized decisions, use `/distill` (or
      follow `<doc_root>/AGENTS.md` if present); when ready to hand off an
      implementation slice to `/dev`, use `/handoff`.
